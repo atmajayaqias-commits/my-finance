@@ -60,6 +60,7 @@ nav a{color:#53627a;text-decoration:none;font-size:12px}
 <button onclick="showForm('debts')"><span>📑</span>Cicilan</button>
 <button onclick="showForm('bills')"><span>🧾</span>Tagihan</button>
 <button onclick="loadData()"><span>🔄</span>Refresh</button>
+<button onclick="showDevices()"><span>📱</span>Perangkat</button>
 </div>
 
 <div id="formArea"></div>
@@ -129,7 +130,56 @@ async function apiRequest(action, table, data = null) {
   if (!response.ok) throw new Error(result.error || "Koneksi gagal");
 
   return result;
-}
+}async function showDevices() {
+  try {
+    const existingToken = localStorage.getItem("my_finance_device_token");
+
+    if (existingToken) {
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY
+        },
+        body: JSON.stringify({
+          action: "create_linking_code",
+          device_token: existingToken
+        })
+      });
+
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Gagal membuat kode");
+
+      alert("Kode penghubung: " + result.linking_code +
+        "\nBerlaku selama 10 menit. Masukkan kode ini di laptop.");
+    } else {
+      const code = prompt("Masukkan kode penghubung dari HP:");
+      if (!code) return;
+
+      const response = await fetch(API_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_KEY
+        },
+        body: JSON.stringify({
+          action: "join_group",
+          linking_code: code.trim(),
+          device_name: "Laptop"
+        })
+      });
+
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Gagal menghubungkan");
+
+      localStorage.setItem("my_finance_device_token", result.device_token);
+      alert("Laptop berhasil dihubungkan!");
+      await loadData();
+    }
+  } catch (error) {
+    alert("Gagal: " + error.message);
+  }
+        }
 
 const money = n => new Intl.NumberFormat("id-ID",{
 style:"currency",currency:"IDR",maximumFractionDigits:0
