@@ -68,6 +68,20 @@ nav a{color:#53627a;text-decoration:none;font-size:12px}
 <div class="card" id="transactions">
 <small>Belum ada transaksi.</small>
 </div>
+  <h3 class="section-title">Daftar Tabungan</h3>
+<div class="card" id="savingsList">
+<small>Memuat tabungan...</small>
+</div>
+
+<h3 class="section-title">Daftar Cicilan</h3>
+<div class="card" id="debtsList">
+<small>Memuat cicilan...</small>
+</div>
+
+<h3 class="section-title">Daftar Tagihan</h3>
+<div class="card" id="billsList">
+<small>Memuat tagihan...</small>
+</div>
 </main>
 
 <nav>
@@ -231,6 +245,47 @@ async function saveData(type){
 }
 
 async function loadData(){
+  try {
+    const [t, s, d, b] = await Promise.all([
+      apiRequest("list_data", "transactions"),
+      apiRequest("list_data", "savings"),
+      apiRequest("list_data", "debts"),
+      apiRequest("list_data", "bills")
+    ]);
+
+    transactions = t.data || [];
+    updateDashboard();
+
+    document.getElementById("savingsList").innerHTML =
+      (s.data || []).map(x => `
+        <div class="transaction">
+          <div>${x.name}<br><small>Target: ${money(x.target_amount)}</small></div>
+          <strong class="green">${money(x.saved_amount)}</strong>
+        </div>
+      `).join("") || "<small>Belum ada tabungan.</small>";
+
+    document.getElementById("debtsList").innerHTML =
+      (d.data || []).map(x => `
+        <div class="transaction">
+          <div>${x.name}<br><small>Total: ${money(x.total_amount)}</small></div>
+          <strong class="red">Dibayar: ${money(x.paid_amount)}</strong>
+        </div>
+      `).join("") || "<small>Belum ada cicilan.</small>";
+
+    document.getElementById("billsList").innerHTML =
+      (b.data || []).map(x => `
+        <div class="transaction">
+          <div>${x.name}<br><small>Jatuh tempo: ${x.due_date}</small></div>
+          <strong class="red">${money(x.amount)}</strong>
+        </div>
+      `).join("") || "<small>Belum ada tagihan.</small>";
+
+    alert("Semua data berhasil dimuat!");
+
+  } catch (error) {
+    alert("Gagal memuat data: " + error.message);
+  }
+                                               }
   try {
     const result = await apiRequest("list_data", "transactions");
     transactions = result.data || [];
