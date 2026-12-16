@@ -130,7 +130,9 @@ async function apiRequest(action, table, data = null) {
   if (!response.ok) throw new Error(result.error || "Koneksi gagal");
 
   return result;
-}async function showDevices() {
+}
+  
+  async function showDevices() {
   try {
     const existingToken = localStorage.getItem("my_finance_device_token");
 
