@@ -77,6 +77,47 @@ nav a{color:#53627a;text-decoration:none;font-size:12px}
 </nav>
 
 <script>
+<script>
+const SUPABASE_URL = "https://swlcoxvjdtrlciresslv.supabase.co";
+const SUPABASE_KEY = "sb_publishable_ZsLPs_s1RodinPzL75KSNA_zVJ5kX63";
+const API_URL = SUPABASE_URL + "/functions/v1/my-finance-api";
+
+function getDeviceToken() {
+  let token = localStorage.getItem("my_finance_device_token");
+
+  if (!token) {
+    token = prompt("Masukkan token perangkat My Finance:");
+    if (token) {
+      token = token.trim();
+      localStorage.setItem("my_finance_device_token", token);
+    }
+  }
+
+  return token;
+}
+
+async function apiRequest(action, table, data = null) {
+  const token = getDeviceToken();
+
+  if (!token) throw new Error("Token perangkat belum dimasukkan");
+
+  const response = await fetch(API_URL, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "apikey": SUPABASE_KEY
+    },
+    body: JSON.stringify({
+      action, table, data, device_token: token
+    })
+  });
+
+  const result = await response.json();
+  if (!response.ok) throw new Error(result.error || "Koneksi gagal");
+
+  return result;
+}
+
 const money = n => new Intl.NumberFormat("id-ID",{
 style:"currency",currency:"IDR",maximumFractionDigits:0
 }).format(n || 0);
@@ -132,8 +173,62 @@ ${fields}
 </div>`;
 }
 
-function saveData(type){
-alert("Tampilan awal sudah siap. Koneksi database akan diaktifkan pada tahap berikutnya.");
+async function saveData(type){
+  try {
+    let table = type;
+    let data = {};
+
+    if (type === "income" || type === "expense") {
+      table = "transactions";
+      data = {
+        type: type,
+        description: document.getElementById("description").value,
+        amount: Number(document.getElementById("amount").value),
+        transaction_date: document.getElementById("date").value
+      };
+    }
+
+    if (type === "savings") {
+      data = {
+        name: document.getElementById("name").value,
+        target_amount: Number(document.getElementById("target").value),
+        saved_amount: Number(document.getElementById("saved").value)
+      };
+    }
+
+    if (type === "debts") {
+      data = {
+        name: document.getElementById("name").value,
+        total_amount: Number(document.getElementById("target").value),
+        paid_amount: Number(document.getElementById("saved").value)
+      };
+    }
+
+    if (type === "bills") {
+      data = {
+        name: document.getElementById("name").value,
+        amount: Number(document.getElementById("amount").value),
+        due_date: document.getElementById("date").value,
+        is_paid: false
+      };
+    }
+
+    if (!data.name && !data.description) {
+      throw new Error("Nama atau keterangan harus diisi");
+    }
+
+    if (!(data.amount || data.target_amount || data.total_amount)) {
+      throw new Error("Nominal harus lebih dari nol");
+    }
+
+    await apiRequest("create_data", table, data);
+    alert("Data berhasil disimpan!");
+
+    if (table === "transactions") await loadData();
+
+  } catch (error) {
+    alert("Gagal menyimpan: " + error.message);
+  }
 }
 
 async function loadData(){
