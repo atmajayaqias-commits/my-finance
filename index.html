@@ -137,7 +137,14 @@ alert("Tampilan awal sudah siap. Koneksi database akan diaktifkan pada tahap ber
 }
 
 async function loadData(){
-alert("Koneksi Supabase akan diaktifkan pada tahap berikutnya.");
+  try {
+    const result = await apiRequest("list_data", "transactions");
+    transactions = result.data || [];
+    updateDashboard();
+    alert("Data berhasil dimuat!");
+  } catch (error) {
+    alert("Gagal memuat data: " + error.message);
+  }
 }
 
 updateDashboard();
