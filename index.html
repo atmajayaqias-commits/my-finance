@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Finance</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f6fa;color:#202b3c;font-family:Arial,sans-serif}
+header{background:#172b4d;color:white;padding:24px 18px 30px;border-radius:0 0 24px 24px}
+header small{color:#b8c6dc}
+header h2{margin:8px 0 20px}
+.balance{font-size:30px;font-weight:bold;margin:8px 0}
+.container{padding:18px;max-width:850px;margin:auto}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:white;padding:17px;border-radius:15px;margin-bottom:14px;box-shadow:0 2px 9px #00000008}
+.card small{color:#788497}
+.card h3{margin:9px 0 0}
+.green{color:#159b68}
+.red{color:#e25353}
+.section-title{font-size:17px;margin:22px 0 12px}
+.menu{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.menu button{background:white;border:0;border-radius:14px;padding:17px 5px;color:#263750;font-size:13px}
+.menu span{display:block;font-size:23px;margin-bottom:7px}
+button{cursor:pointer}
+.action{background:#246bfe;color:white;border:0;padding:12px;border-radius:10px;width:100%;font-weight:bold}
+input,select{width:100%;padding:12px;border:1px solid #dce2eb;border-radius:9px;margin:7px 0 12px;font-size:15px}
+.transaction{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #edf0f4}
+nav{position:sticky;bottom:0;background:white;padding:14px;display:flex;justify-content:space-around;box-shadow:0 -2px 10px #00000008}
+nav a{color:#53627a;text-decoration:none;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<small>MY FINANCE</small>
+<h2>Keuangan Saya 👋</h2>
+<small>Total Saldo</small>
+<div class="balance" id="balance">Rp0</div>
+<small>Ringkasan keuangan pribadi</small>
+</header>
+
+<main class="container">
+<div class="grid">
+<div class="card">
+<small>💰 Pemasukan</small>
+<h3 class="green" id="income">Rp0</h3>
+</div>
+<div class="card">
+<small>💸 Pengeluaran</small>
+<h3 class="red" id="expense">Rp0</h3>
+</div>
+</div>
+
+<h3 class="section-title">Menu Keuangan</h3>
+<div class="menu">
+<button onclick="showForm('income')"><span>💵</span>Pemasukan</button>
+<button onclick="showForm('expense')"><span>💸</span>Pengeluaran</button>
+<button onclick="showForm('savings')"><span>🎯</span>Tabungan</button>
+<button onclick="showForm('debts')"><span>📑</span>Cicilan</button>
+<button onclick="showForm('bills')"><span>🧾</span>Tagihan</button>
+<button onclick="loadData()"><span>🔄</span>Refresh</button>
+</div>
+
+<div id="formArea"></div>
+
+<h3 class="section-title">Riwayat Transaksi</h3>
+<div class="card" id="transactions">
+<small>Belum ada transaksi.</small>
+</div>
+</main>
+
+<nav>
+<a href="#">🏠<br>Beranda</a>
+<a href="#formArea">➕<br>Tambah</a>
+<a href="#transactions">📋<br>Riwayat</a>
+</nav>
+
+<script>
+const money = n => new Intl.NumberFormat("id-ID",{
+style:"currency",currency:"IDR",maximumFractionDigits:0
+}).format(n || 0);
+
+let transactions=[];
+
+function updateDashboard(){
+const income=transactions.filter(x=>x.type==="income")
+.reduce((s,x)=>s+Number(x.amount),0);
+const expense=transactions.filter(x=>x.type==="expense")
+.reduce((s,x)=>s+Number(x.amount),0);
+
+document.getElementById("balance").textContent=money(income-expense);
+document.getElementById("income").textContent=money(income);
+document.getElementById("expense").textContent=money(expense);
+
+document.getElementById("transactions").innerHTML=
+transactions.length ? transactions.map(x=>`
+<div class="transaction">
+<div>${x.description}<br><small>${x.transaction_date}</small></div>
+<strong class="${x.type==="income"?"green":"red"}">
+${x.type==="income"?"+":"-"}${money(x.amount)}
+</strong>
+</div>`).join("") : "<small>Belum ada transaksi.</small>";
+}
+
+function showForm(type){
+const labels={
+income:"Pemasukan",expense:"Pengeluaran",
+savings:"Tabungan",debts:"Cicilan",bills:"Tagihan"
+};
+let fields= type==="income" || type==="expense"
+? `<input id="description" placeholder="Keterangan">
+<input id="amount" type="number" placeholder="Nominal">
+<input id="date" type="date">`
+: type==="savings"
+? `<input id="name" placeholder="Nama tabungan">
+<input id="target" type="number" placeholder="Target tabungan">
+<input id="saved" type="number" placeholder="Jumlah terkumpul">`
+: type==="debts"
+? `<input id="name" placeholder="Nama cicilan">
+<input id="target" type="number" placeholder="Total utang">
+<input id="saved" type="number" placeholder="Sudah dibayar">`
+: `<input id="name" placeholder="Nama tagihan">
+<input id="amount" type="number" placeholder="Nominal">
+<input id="date" type="date">`;
+
+document.getElementById("formArea").innerHTML=`
+<div class="card">
+<h3>${labels[type]}</h3>
+${fields}
+<button class="action" onclick="saveData('${type}')">Simpan</button>
+</div>`;
+}
+
+function saveData(type){
+alert("Tampilan awal sudah siap. Koneksi database akan diaktifkan pada tahap berikutnya.");
+}
+
+async function loadData(){
+alert("Koneksi Supabase akan diaktifkan pada tahap berikutnya.");
+}
+
+updateDashboard();
+</script>
+</body>
+</html>
